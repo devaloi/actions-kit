@@ -69,3 +69,47 @@ The GitHub username is **devaloi**. All action `uses:` references should use `de
 ## Start
 
 Read the three docs. Then begin Phase 1 from `docs/D02-github-actions-templates.md`.
+
+---
+
+## Current Status (Updated: 2026-02-17)
+
+### Completed
+- **Phase 1: Composite Actions** ✅
+  - `actions/setup-go/action.yml` — Go install + module caching
+  - `actions/setup-node/action.yml` — Node install + npm caching
+  - `actions/setup-python/action.yml` — Python install + pip caching
+  - `actions/lint-go/action.yml` — golangci-lint
+  - `actions/lint-node/action.yml` — eslint + prettier
+  - `actions/lint-python/action.yml` — ruff + black
+  - `actions/docker-build-push/action.yml` — Docker build/push with tagging
+  - `actions/release/action.yml` — Changelog generation + GitHub release
+
+- **Phase 2: Starter Workflows** ✅
+  - `workflows/go-ci.yml` — Matrix Go 1.21/1.22, test/lint/build jobs
+  - `workflows/node-ci.yml` — Matrix Node 18/20, test/lint/build jobs
+  - `workflows/python-ci.yml` — Matrix Python 3.11/3.12, test/lint jobs
+  - `workflows/rails-ci.yml` — Postgres service container, RSpec, Rubocop
+  - `workflows/docker-deploy.yml` — Build/push to GHCR
+  - `workflows/release.yml` — Tag-triggered release workflow
+
+- **Phase 3.1: Example Apps** ✅
+  - `examples/go-app/` — main.go + main_test.go (tests pass)
+  - `examples/node-app/` — TypeScript src/index.ts + jest tests (tests pass)
+  - `examples/python-app/` — app.py + pytest tests (tests pass)
+
+### Skipped (Per User Request)
+- **Phase 3.2: Self-Testing CI** ⏭️
+  - User requested NO `.github/workflows/` — no CI should run on GitHub account
+  - The `workflows/` folder contains templates for users to copy, not live CI
+
+### Remaining
+- **Phase 4: Documentation** ✅
+  - [x] README.md with action reference, workflow reference, usage examples
+
+### Other Notes
+- Ratelimit project CI disabled (renamed `ci.yml` → `ci.yml.disabled`)
+- All example app tests verified locally (Go, Node, Python all pass)
+- No secrets/tokens in YAML files
+- All composite actions have `shell: bash` on steps
+- All YAML files validated
