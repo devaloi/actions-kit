@@ -11,6 +11,7 @@ func Reverse(s string) string {
 	return string(runes)
 }
 
+// main demonstrates the Reverse function.
 func main() {
 	fmt.Println(Reverse("hello"))
 }
