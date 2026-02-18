@@ -1,0 +1,35 @@
+name: "Python Linting"
+description: "Runs Ruff linter and Black formatter check to ensure code quality"
+
+inputs:
+  working-directory:
+    description: "The directory containing the Python source files to lint"
+    required: false
+    default: "."
+  linter:
+    description: "The linter to use for checking code quality"
+    required: false
+    default: "ruff"
+  formatter:
+    description: "The formatter to use for checking code style"
+    required: false
+    default: "black"
+
+runs:
+  using: composite
+  steps:
+    - name: Install linter and formatter
+      shell: bash
+      run: pip install ${{ inputs.linter }} ${{ inputs.formatter }}
+
+    - name: Run linter
+      shell: bash
+      run: |
+        cd ${{ inputs.working-directory }}
+        ruff check .
+
+    - name: Run formatter check
+      shell: bash
+      run: |
+        cd ${{ inputs.working-directory }}
+        black --check .

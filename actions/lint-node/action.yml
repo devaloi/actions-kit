@@ -1,0 +1,21 @@
+name: "Node.js Linting"
+description: "Runs ESLint and Prettier check to ensure code quality and consistent formatting"
+
+inputs:
+  working-directory:
+    description: "The directory to run linting in"
+    required: false
+    default: "."
+
+runs:
+  using: composite
+  steps:
+    - name: Run ESLint
+      run: npx eslint .
+      working-directory: ${{ inputs.working-directory }}
+      shell: bash
+
+    - name: Run Prettier check
+      run: npx prettier --check .
+      working-directory: ${{ inputs.working-directory }}
+      shell: bash
