@@ -1,0 +1,34 @@
+name: "Setup Go with Caching"
+description: "Sets up Go environment and caches Go modules for faster builds"
+
+inputs:
+  go-version:
+    description: "Go version to install"
+    required: false
+    default: "1.22"
+  working-directory:
+    description: "Directory containing go.mod file"
+    required: false
+    default: "."
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: ${{ inputs.go-version }}
+        cache: false
+
+    - name: Cache Go modules
+      uses: actions/cache@v4
+      with:
+        path: ~/go/pkg/mod
+        key: ${{ runner.os }}-go-${{ inputs.go-version }}-${{ hashFiles('**/go.sum') }}
+        restore-keys: |
+          ${{ runner.os }}-go-${{ inputs.go-version }}-
+
+    - name: Download Go modules
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: go mod download
