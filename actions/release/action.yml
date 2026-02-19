@@ -28,9 +28,9 @@ runs:
         # Get the latest tag, or use initial commit if no tags exist
         LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || git rev-list --max-parents=0 HEAD)
         CURRENT_TAG=${GITHUB_REF_NAME}
-        
+
         echo "Generating changelog from ${LATEST_TAG} to ${CURRENT_TAG}"
-        
+
         # Initialize changelog sections
         declare -A sections
         sections=(
@@ -46,22 +46,22 @@ runs:
           ["chore"]="Chores"
           ["revert"]="Reverts"
         )
-        
+
         # Create temporary file for changelog
         CHANGELOG_FILE=$(mktemp)
         echo "# Changelog" > "$CHANGELOG_FILE"
         echo "" >> "$CHANGELOG_FILE"
         echo "## ${CURRENT_TAG}" >> "$CHANGELOG_FILE"
         echo "" >> "$CHANGELOG_FILE"
-        
+
         # Process commits by type
         for type in feat fix docs style refactor perf test build ci chore revert; do
           commits=$(git log "${LATEST_TAG}..HEAD" --pretty=format:"%s|%h" --grep="^${type}" 2>/dev/null || true)
-          
+
           if [ -n "$commits" ]; then
             echo "### ${sections[$type]}" >> "$CHANGELOG_FILE"
             echo "" >> "$CHANGELOG_FILE"
-            
+
             while IFS='|' read -r message hash; do
               if [ -n "$message" ]; then
                 # Remove the type prefix and scope from message
@@ -69,36 +69,36 @@ runs:
                 echo "- ${clean_message} (\`${hash}\`)" >> "$CHANGELOG_FILE"
               fi
             done <<< "$commits"
-            
+
             echo "" >> "$CHANGELOG_FILE"
           fi
         done
-        
+
         # Handle commits that don't follow conventional commits
         other_commits=$(git log "${LATEST_TAG}..HEAD" --pretty=format:"%s|%h" --invert-grep \
           --grep="^feat" --grep="^fix" --grep="^docs" --grep="^style" \
           --grep="^refactor" --grep="^perf" --grep="^test" --grep="^build" \
           --grep="^ci" --grep="^chore" --grep="^revert" 2>/dev/null || true)
-        
+
         if [ -n "$other_commits" ]; then
           echo "### Other Changes" >> "$CHANGELOG_FILE"
           echo "" >> "$CHANGELOG_FILE"
-          
+
           while IFS='|' read -r message hash; do
             if [ -n "$message" ]; then
               echo "- ${message} (\`${hash}\`)" >> "$CHANGELOG_FILE"
             fi
           done <<< "$other_commits"
-          
+
           echo "" >> "$CHANGELOG_FILE"
         fi
-        
+
         # Output changelog content
         CHANGELOG_CONTENT=$(cat "$CHANGELOG_FILE")
         echo "content<<EOF" >> "$GITHUB_OUTPUT"
         echo "$CHANGELOG_CONTENT" >> "$GITHUB_OUTPUT"
         echo "EOF" >> "$GITHUB_OUTPUT"
-        
+
         # Save for next step
         cp "$CHANGELOG_FILE" "${{ github.workspace }}/RELEASE_CHANGELOG.md"
         rm "$CHANGELOG_FILE"
@@ -113,15 +113,15 @@ runs:
         if [ "${{ inputs.draft }}" = "true" ]; then
           DRAFT_FLAG="--draft"
         fi
-        
+
         RELEASE_URL=$(gh release create "${{ github.ref_name }}" \
           --title "${{ github.ref_name }}" \
           --notes-file "${{ github.workspace }}/RELEASE_CHANGELOG.md" \
           $DRAFT_FLAG \
           --repo "${{ github.repository }}" 2>&1)
-        
+
         echo "url=${RELEASE_URL}" >> "$GITHUB_OUTPUT"
         echo "Release created: ${RELEASE_URL}"
-        
+
         # Cleanup
         rm -f "${{ github.workspace }}/RELEASE_CHANGELOG.md"

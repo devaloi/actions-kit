@@ -1,5 +1,7 @@
 # actions-kit
 
+[![CI](https://github.com/devaloi/actions-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/devaloi/actions-kit/actions/workflows/ci.yml)
+
 A curated collection of production-ready, reusable GitHub Actions composite actions and starter workflows for Go, Node.js, Python, Rails, and Docker projects.
 
 ## Why This Project?

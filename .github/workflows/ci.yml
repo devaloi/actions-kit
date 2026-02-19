@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate Actions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate YAML syntax
+        run: |
+          pip install yamllint
+          yamllint -d '{extends: relaxed, rules: {line-length: disable}}' actions/*/action.yml workflows/*.yml
+
+      - name: Check action.yml files exist
+        run: |
+          for dir in actions/*/; do
+            if [ ! -f "$dir/action.yml" ]; then
+              echo "ERROR: Missing action.yml in $dir"
+              exit 1
+            fi
+            echo "✓ $dir/action.yml"
+          done
